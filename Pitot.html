@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pitot: Your Essential Flying Buddy</title>
+        <link rel="icon" type="image/png" href="PitotFav.v2.png">
+        <link rel="stylesheet" href="Pitot.css">
+        <script src="tabInfo.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <a href="Pitot.html" aria-label="Pitot home">
+                <img src="PitotFav.v2.png" class="logo" alt="Pitot">
+            </a>
+            <nav class="navbar" aria-label="Main navigation">
+                <button type="button" data-tab-target="Home" aria-controls="Home" aria-current="page">Home</button>
+                <button type="button" data-tab-target="Features" aria-controls="Features">Features</button>
+                <button type="button" data-tab-target="Download" aria-controls="Download">Download</button>
+                <button type="button" data-tab-target="Contact" aria-controls="Contact">Contact Us</button>
+                <button type="button" data-tab-target="About" aria-controls="About">About</button>
+            </nav>
+        </header>
+        <main>
+            <section id="Home" class="tab-content" aria-labelledby="home-heading">
+                <div class="header">
+                    <h1 id="home-heading">Pitot</h1>
+                    <p class="tagline">Your Essential Flying Buddy</p>
+                </div>
+                <h2>Meet Pitot</h2>
+                <p>Pitot is an app intended to make flying easier. It will be able to:</p>
+                <ul>
+                    <li>Help with your preflight</li>
+                    <li>Track weather and give you live updates of nearby METARs and weather systems</li>
+                    <li>Make predictions of future weather given current patterns</li>
+                    <li>Track your position on the map and monitor your position in relation to airspace, airways, obstructions, and other traffic</li>
+                    <li>Notify you of any TFRs or NOTAMs at the destination airport</li>
+                    <li>And more! For an in-depth list, please visit the Features tab above.</li>
+                </ul>
+            </section>
+            <section id="Features" class="tab-content" aria-labelledby="features-heading" hidden>
+                <div class="header">
+                    <h1 id="features-heading">What makes Pitot essential?</h1>
+                </div>
+                <p>Pitot is a preflight, in-flight, and post-flight assistant meant to make your life easier as you fly.</p>
+                <p>Pitot is designed for different pilot needs:</p>
+                <ul>
+                    <li>Civilian pilots - standard version, including all of the features listed</li>
+                    <li>Business/corporate pilots - standard version, plus extra features for ICAO planning, passenger briefings, and business dispatching</li>
+                    <li>Military pilots - standard version, plus mission planning, rapid data collection for in-combat scenarios, and other features for flight crew members like loadmasters</li>
+                    <li>Commercial pilots - standard version, plus crew rosters, the ability for passengers to listen to pilots, and in-flight systems monitoring</li>
+                </ul>
+            </section>
+            <section id="Download" class="tab-content" aria-labelledby="download-heading" hidden>
+                <div class="header">
+                    <h1 id="download-heading">Download Pitot</h1>
+                </div>
+                <p>Download information will be available here.</p>
+            </section>
+            <section id="Contact" class="tab-content" aria-labelledby="contact-heading" hidden>
+                <div class="header">
+                    <h1 id="contact-heading">Contact Us</h1>
+                </div>
+                <p>Contact information will be available here.</p>
+            </section>
+            <section id="About" class="tab-content" aria-labelledby="about-heading" hidden>
+                <h1 id="about-heading">About Pitot</h1>
+                <button
+                    id="licenseButton"
+                    class="license-button"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="licenseText">
+                    Show MIT License
+                </button>
+                <div id="licenseText" class="license" hidden>
+                    <h2>MIT License</h2>
+                    <p>Copyright (c) 2026 Jacob Andersen</p>
+                    <p>Permission is hereby granted, free of charge, to any person obtaining a copy
+                        of this software and associated documentation files (the “Software”), to deal
+                        in the Software without restriction, including without limitation the rights
+                        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+                        copies of the Software, and to permit persons to whom the Software is
+                        furnished to do so, subject to the following conditions:
+                    </p>
+                    <p>
+                        The above copyright notice and this permission notice shall be included in all
+                        copies or substantial portions of the Software.
+                    </p>
+                    <p>
+                        THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+                        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+                        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+                        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+                        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+                        SOFTWARE.
+                    </p>
+                </div>
+            </section>
+        </main>
+        <footer>© 2026 Jacob Andersen. Released under the MIT License</footer>
+    </body>
+</html>

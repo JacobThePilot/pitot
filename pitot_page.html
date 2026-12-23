@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pitot Flight Desk</title>
+    <link rel="icon" type="image/png" href="PitotFav.v2.png">
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #182b36;
+            background: #f2f6f7;
+            --navy: #183b4a;
+            --teal: #167d78;
+            --muted: #5b6d75;
+            --line: #d7e2e5;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px max(24px, calc((100% - 1160px) / 2));
+            color: #fff;
+            background: linear-gradient(115deg, #173946, #245568);
+            box-shadow: 0 4px 18px #17394625;
+        }
+        .brand-lockup { display: flex; align-items: center; gap: 12px; }
+        .brand { margin: 0; font-size: 1.35rem; }
+        .app-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 3px;
+            background: #fff;
+            object-fit: contain;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 26px;
+            width: min(1160px, 100%);
+            margin: 30px auto;
+            padding: 0 24px;
+            transition: grid-template-columns .2s ease;
+        }
+        nav {
+            display: grid;
+            align-content: start;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 5px 18px #1739460d;
+        }
+        nav button {
+            border: 0;
+            border-radius: 9px;
+            padding: 12px;
+            text-align: left;
+            color: var(--navy);
+            background: transparent;
+        }
+        nav button:hover, nav button[aria-current="page"] {
+            color: #fff;
+            background: var(--navy);
+        }
+        #sidebar-toggle { color: var(--muted); font-size: .9rem; }
+        #sidebar-toggle:hover { color: var(--navy); background: #edf3f5; }
+        .layout.sidebar-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+        .layout.sidebar-collapsed nav [data-view] { font-size: 0; text-align: center; padding: 12px 4px; }
+        .layout.sidebar-collapsed nav [data-view]::before {
+            content: attr(data-short);
+            font-size: .82rem;
+            font-weight: 700;
+        }
+        .layout.sidebar-collapsed #sidebar-toggle { font-size: 0; text-align: center; padding: 12px 4px; }
+        .layout.sidebar-collapsed #sidebar-toggle::before { content: ">"; font-size: 1.15rem; }
+        main { min-width: 0; }
+        h1 { margin-top: 0; }
+        h2 { margin-top: 0; font-size: 1.2rem; }
+        .intro { margin: 0 0 22px; color: #52646d; line-height: 1.6; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 22px;
+            background: #fff;
+            box-shadow: 0 8px 24px #1739460d;
+        }
+        .card p { line-height: 1.5; }
+        .status {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 5px 9px;
+            color: #503b0d;
+            background: #fff0c2;
+            font-size: .82rem;
+            font-weight: 600;
+        }
+        .primary {
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 14px;
+            color: #fff;
+            background: var(--teal);
+        }
+        .primary:hover { background: #116661; }
+        .category-list { display: grid; gap: 18px; margin-top: 18px; }
+        .category-heading, .section-heading, .task-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .checklist-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .checklist-title-row h1 { margin: 0; }
+        .checklist-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .aircraft-picker {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .aircraft-picker label { font-weight: 600; }
+        .aircraft-picker select {
+            min-width: 240px;
+            border: 1px solid #aebfc6;
+            border-radius: 7px;
+            padding: 9px;
+            background: #fff;
+        }
+        .category-heading h2, .section-heading h3 { margin: 0; }
+        .section-list { display: grid; gap: 14px; margin-top: 18px; }
+        .subsection-card {
+            border-top: 1px solid #d8e2e6;
+            padding-top: 16px;
+        }
+        .section-heading h3 { font-size: 1.05rem; }
+        .task-list { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+        .task-label { display: flex; align-items: flex-start; gap: 10px; flex: 1; line-height: 1.45; }
+        .task-label input { margin-top: 4px; accent-color: #224354; }
+        .task-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+        .item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .checklist-form, .inline-edit-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .checklist-form label { flex-basis: 100%; font-weight: 600; }
+        .checklist-form input, .inline-edit-form input {
+            flex: 1;
+            min-width: 180px;
+            border: 1px solid #aebfc6;
+            border-radius: 7px;
+            padding: 10px;
+        }
+        .aircraft-details {
+            margin: 0 0 18px;
+            border: 1px solid #d8e2e6;
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .aircraft-add-form {
+            margin: 0 0 18px;
+            border-bottom: 1px solid #d8e2e6;
+            padding-bottom: 18px;
+        }
+        .aircraft-add-form > button { margin-top: 12px; }
+        .add-aircraft-panel { margin: 18px 0; }
+        .aircraft-details legend { padding: 0 6px; font-weight: 600; }
+        .aircraft-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .aircraft-fields label { display: grid; gap: 6px; font-weight: 600; }
+        .aircraft-fields input {
+            min-width: 0;
+            border: 1px solid #aebfc6;
+            border-radius: 7px;
+            padding: 10px;
+            font-weight: 400;
+        }
+        .secondary, .danger {
+            border: 1px solid #aebfc6;
+            border-radius: 7px;
+            padding: 8px 10px;
+            color: #224354;
+            background: #fff;
+        }
+        .danger { color: #8d2323; }
+        .secondary:hover { background: #edf3f5; }
+        .danger:hover { background: #fff0f0; }
+        .checklist-status, .empty-state, .muted { color: #52646d; }
+        .empty-state { margin: 16px 0 0; }
+        .weather-form { display: flex; flex-wrap: wrap; gap: 10px; }
+        .weather-form label { flex-basis: 100%; font-weight: 600; }
+        .weather-form input {
+            min-width: 200px;
+            border: 1px solid #aebfc6;
+            border-radius: 7px;
+            padding: 10px;
+        }
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .report {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            font: .9rem/1.6 Consolas, monospace;
+        }
+        .report-time { color: #52646d; font-size: .9rem; }
+        .notice {
+            margin-top: 18px;
+            border-left: 4px solid #b07800;
+            padding: 12px 14px;
+            background: #fff7df;
+            line-height: 1.5;
+        }
+        .source-link { color: #174e6c; }
+        .map-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #dfe9ec; }
+        #worldwind-canvas { display: block; width: 100%; height: min(62vh, 620px); min-height: 360px; }
+        .map-status { margin: 12px 0 0; color: var(--muted); }
+        .roadmap { padding-left: 22px; line-height: 1.7; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 3px solid #a66000; outline-offset: 3px; }
+        footer {
+            padding: 18px 24px;
+            color: #52646d;
+            text-align: center;
+            font-size: .88rem;
+        }
+        @media (max-width: 680px) {
+            .topbar { padding: 16px; }
+            .layout, .layout.sidebar-collapsed { grid-template-columns: 1fr; gap: 14px; margin: 18px auto; padding: 0 16px; }
+            nav { display: flex; overflow-x: auto; }
+            nav button { flex: 0 0 auto; padding: 10px 12px; }
+            .layout.sidebar-collapsed nav [data-view] { font-size: inherit; text-align: left; padding: 10px 12px; }
+            .layout.sidebar-collapsed nav [data-view]::before { content: none; }
+            #sidebar-toggle { display: none; }
+            .cards { grid-template-columns: 1fr; }
+            .report-grid { grid-template-columns: 1fr; }
+            .aircraft-fields { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-lockup">
+            <img class="app-logo" src="/PitotFav.v2.png" alt="" aria-hidden="true">
+            <p class="brand"><strong>Pitot</strong> Flight Desk</p>
+        </div>
+    </header>
+    <div class="layout">
+        <nav aria-label="App sections">
+            <button id="sidebar-toggle" type="button" aria-label="Collapse navigation" aria-expanded="true">Collapse menu</button>
+            <button type="button" data-view="dashboard" data-short="OV" aria-label="Overview" aria-controls="dashboard" aria-current="page">Overview</button>
+            <button type="button" data-view="checklist" data-short="CL" aria-label="Preflight checklist" aria-controls="checklist">Preflight checklist</button>
+            <button type="button" data-view="weather" data-short="WX" aria-label="Weather lookup" aria-controls="weather">Weather lookup</button>
+            <button type="button" data-view="map" data-short="MAP" aria-label="Map" aria-controls="map">Map</button>
+            <button type="button" data-view="roadmap" data-short="+" aria-label="Next steps" aria-controls="roadmap">Next steps</button>
+        </nav>
+        <main>
+            <section id="dashboard" data-panel aria-labelledby="dashboard-title">
+                <h1 id="dashboard-title">Good day. Let's get organized.</h1>
+                <p class="intro">A small starting point for Pitot: keep a personal preflight checklist and retrieve current METAR/TAF reports.</p>
+                <div class="cards">
+                    <article class="card">
+                        <h2>Your checklist</h2>
+                        <p id="dashboard-progress">No checklist created yet.</p>
+                        <p id="dashboard-aircraft">No aircraft details added.</p>
+                        <button class="primary" type="button" data-open-view="checklist">Open checklist</button>
+                    </article>
+                    <article class="card">
+                        <h2>Weather briefing</h2>
+                        <span class="status">Free public source</span>
+                        <p>Retrieve METAR and TAF reports from AviationWeather.gov for an airport identifier.</p>
+                        <button class="primary" type="button" data-open-view="weather">View weather panel</button>
+                    </article>
+                </div>
+            </section>
+
+            <section id="checklist" data-panel aria-labelledby="checklist-title" hidden>
+                <div class="checklist-title-row">
+                    <h1 id="checklist-title">Your aircraft checklists</h1>
+                    <div class="checklist-header-actions">
+                        <button class="secondary" id="add-aircraft-button" type="button">Add</button>
+                        <button class="primary" id="toggle-checklist-edit" type="button" aria-pressed="false" aria-label="Edit checklist">Edit</button>
+                    </div>
+                </div>
+                <div id="add-aircraft-panel" class="card add-aircraft-panel" hidden>
+                    <h2>Add an aircraft</h2>
+                    <p class="muted">Create a separate checklist for a new aircraft.</p>
+                    <form id="add-aircraft-form" class="aircraft-add-form">
+                        <div class="aircraft-fields">
+                            <label for="new-aircraft-type">Aircraft type (make/model)
+                                <input id="new-aircraft-type" name="new-aircraft-type" type="text" maxlength="120" placeholder="Enter aircraft type" required>
+                            </label>
+                            <label for="new-aircraft-tail-number">Tail number / registration
+                                <input id="new-aircraft-tail-number" name="new-aircraft-tail-number" type="text" maxlength="32" placeholder="Enter tail number" required>
+                            </label>
+                        </div>
+                        <button class="primary" type="submit">Create aircraft</button>
+                        <button class="secondary" id="cancel-add-aircraft" type="button">Cancel</button>
+                    </form>
+                </div>
+                <div id="checklist-content">
+                <p class="intro">Select an aircraft to view and complete its checklist. Use Add to create an aircraft or Edit to change checklist content.</p>
+                <div class="aircraft-picker" id="aircraft-picker" hidden>
+                    <label for="aircraft-selector">Aircraft</label>
+                    <select id="aircraft-selector"></select>
+                </div>
+                <p class="checklist-status" id="checklist-status" role="status">Checklist changes save automatically in this browser.</p>
+                <p class="muted" id="checklist-aircraft-summary" data-checklist-view-only>No aircraft details added.</p>
+                <p class="empty-state" id="no-aircraft-message">No aircraft added yet. Choose Edit to create an aircraft checklist.</p>
+                <div id="checklist-edit-controls" class="card" data-checklist-edit-only hidden>
+                    <fieldset class="aircraft-details" id="active-aircraft-details">
+                        <legend>Selected aircraft details</legend>
+                        <div class="aircraft-fields">
+                            <label for="aircraft-type">Aircraft type (make/model)
+                                <input id="aircraft-type" name="aircraft-type" type="text" maxlength="120" placeholder="Enter aircraft type" autocomplete="off">
+                            </label>
+                            <label for="aircraft-tail-number">Tail number / registration
+                                <input id="aircraft-tail-number" name="aircraft-tail-number" type="text" maxlength="32" placeholder="Enter tail number" autocomplete="off">
+                            </label>
+                        </div>
+                        <p class="checklist-status" id="aircraft-details-status" role="status">Aircraft details save automatically in this browser.</p>
+                        <button class="danger" id="delete-aircraft" type="button">Remove selected aircraft and checklist</button>
+                    </fieldset>
+                    <form id="add-category-form" class="checklist-form">
+                        <label for="new-category">New category</label>
+                        <input id="new-category" name="category" maxlength="100" placeholder="Enter a category name" required>
+                        <button class="primary" type="submit">Add category</button>
+                    </form>
+                </div>
+                <p class="empty-state" id="checklist-empty" hidden>No categories yet. Choose Edit to start building this aircraft's checklist.</p>
+                <div id="category-list" class="category-list"></div>
+                </div>
+            </section>
+
+            <section id="weather" data-panel aria-labelledby="weather-title" hidden>
+                <h1 id="weather-title">Weather lookup</h1>
+                <p class="intro">Look up the latest available METAR and TAF reports for one airport using AviationWeather.gov's public Data API.</p>
+                <div class="card">
+                    <form class="weather-form" id="weather-form">
+                        <label for="airport">Airport identifier</label>
+                        <input id="airport" name="airport" placeholder="Example: KJFK" maxlength="4" autocomplete="off" required>
+                        <button class="primary" type="submit">Look up</button>
+                    </form>
+                    <p id="weather-result" class="notice" role="status">Enter an airport identifier to request live reports.</p>
+                    <div id="weather-data" hidden>
+                        <p id="weather-metadata"></p>
+                        <div class="report-grid">
+                            <article class="card">
+                                <h2>METAR observation</h2>
+                                <p id="metar-time" class="report-time"></p>
+                                <pre id="metar-report" class="report"></pre>
+                            </article>
+                            <article class="card">
+                                <h2>TAF forecast</h2>
+                                <p id="taf-time" class="report-time"></p>
+                                <pre id="taf-report" class="report"></pre>
+                            </article>
+                        </div>
+                        <p><a class="source-link" href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener noreferrer">AviationWeather.gov Data API documentation</a></p>
+                    </div>
+                </div>
+                <p class="notice"><strong>Safety:</strong> This is a basic report display, not a complete weather briefing and not for flight planning or operational decisions. Confirm information with official sources and follow required procedures.</p>
+            </section>
+
+            <section id="map" data-panel aria-labelledby="map-title" hidden>
+                <h1 id="map-title">Map</h1>
+                <p class="intro">Explore a NASA WorldWind globe. An internet connection is required to load the library and map imagery.</p>
+                <div class="card">
+                    <div class="map-frame">
+                        <canvas id="worldwind-canvas" aria-label="Interactive NASA WorldWind globe"></canvas>
+                    </div>
+                    <p class="map-status" id="map-status" role="status">Map loads when you open this tab.</p>
+                </div>
+            </section>
+
+            <section id="roadmap" data-panel aria-labelledby="roadmap-title" hidden>
+                <h1 id="roadmap-title">A practical build order</h1>
+                <div class="card">
+                    <ol class="roadmap">
+                        <li>Keep the first version small: checklist and clear app navigation.</li>
+                        <li>Add a backend and database for accounts and synced checklists only when needed.</li>
+                        <li>Add validated weather interpretation only after the raw source reports and timestamps are handled reliably.</li>
+                        <li>Add maps or alerts only after validating their data coverage and update behavior.</li>
+                        <li>Test carefully with pilots; never present the app as a replacement for official information or procedures.</li>
+                    </ol>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        const viewButtons = document.querySelectorAll("[data-view]");
+        const panels = document.querySelectorAll("[data-panel]");
+        const checklistEditButton = document.getElementById("toggle-checklist-edit");
+        const sidebarToggle = document.getElementById("sidebar-toggle");
+        const appLayout = document.querySelector(".layout");
+        const mapStatus = document.getElementById("map-status");
+        let checklistEditMode = false;
+        let mapLoading = false;
+        let mapInitialized = false;
+
+        function openView(viewId) {
+            panels.forEach((panel) => {
+                panel.hidden = panel.id !== viewId;
+            });
+            viewButtons.forEach((button) => {
+                if (button.dataset.view === viewId) {
+                    button.setAttribute("aria-current", "page");
+                } else {
+                    button.removeAttribute("aria-current");
+                }
+            });
+            if (viewId === "map") {
+                loadWorldWindMap();
+            }
+        }
+
+        function loadWorldWindMap() {
+            if (mapInitialized || mapLoading) {
+                return;
+            }
+            if (window.WorldWind) {
+                initializeWorldWindMap();
+                return;
+            }
+            mapLoading = true;
+            mapStatus.textContent = "Loading NASA WorldWind...";
+            const script = document.createElement("script");
+            script.src = "https://files.worldwind.arc.nasa.gov/artifactory/web/0.11.0/worldwind.min.js";
+            script.onload = () => {
+                mapLoading = false;
+                if (!window.WorldWind) {
+                    mapStatus.textContent = "NASA WorldWind loaded without its API. Please reload and try again.";
+                    return;
+                }
+                initializeWorldWindMap();
+            };
+            script.onerror = () => {
+                mapLoading = false;
+                mapStatus.textContent = "Could not load NASA WorldWind. Check your internet connection and retry.";
+            };
+            document.head.append(script);
+        }
+
+        function initializeWorldWindMap() {
+            try {
+                const globe = new WorldWind.WorldWindow("worldwind-canvas");
+                globe.addLayer(new WorldWind.BMNGLandsatLayer());
+                globe.addLayer(new WorldWind.AtmosphereLayer());
+                globe.addLayer(new WorldWind.CoordinatesDisplayLayer(globe));
+                mapInitialized = true;
+                mapStatus.textContent = "NASA WorldWind globe ready.";
+            } catch (error) {
+                console.error("Could not initialize NASA WorldWind.", error);
+                mapStatus.textContent = "NASA WorldWind could not initialize. Reload the Map tab to try again.";
+            }
+        }
+
+        function setChecklistEditMode(editing) {
+            checklistEditMode = editing;
+            document.querySelectorAll("[data-checklist-edit-only]").forEach((element) => {
+                element.hidden = !editing;
+            });
+            document.querySelectorAll("[data-checklist-view-only]").forEach((element) => {
+                element.hidden = editing;
+            });
+            checklistEditButton.textContent = editing ? "Done" : "Edit";
+            checklistEditButton.setAttribute("aria-label", editing ? "Finish editing checklist" : "Edit checklist");
+            checklistEditButton.setAttribute("aria-pressed", String(editing));
+            noAircraftMessage.textContent = editing
+                ? "No aircraft yet. Use Add to create your first aircraft."
+                : "No aircraft added yet. Choose Add to create an aircraft checklist.";
+            emptyChecklistMessage.textContent = editing
+                ? "No categories yet. Add one above."
+                : "No categories yet. Choose Edit to start building this aircraft's checklist.";
+        }
+
+        viewButtons.forEach((button) => {
+            button.addEventListener("click", () => openView(button.dataset.view));
+        });
+        document.querySelectorAll("[data-open-view]").forEach((button) => {
+            button.addEventListener("click", () => openView(button.dataset.openView));
+        });
+        checklistEditButton.addEventListener("click", () => {
+            setChecklistEditMode(!checklistEditMode);
+        });
+        sidebarToggle.addEventListener("click", () => {
+            const collapsed = appLayout.classList.toggle("sidebar-collapsed");
+            sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+            sidebarToggle.setAttribute("aria-label", collapsed ? "Expand navigation" : "Collapse navigation");
+            sidebarToggle.textContent = collapsed ? "Expand menu" : "Collapse menu";
+        });
+
+        const checklistStorageKey = "pitot-user-checklist-v2";
+        const checklistStatus = document.getElementById("checklist-status");
+        const categoryList = document.getElementById("category-list");
+        const emptyChecklistMessage = document.getElementById("checklist-empty");
+        const noAircraftMessage = document.getElementById("no-aircraft-message");
+        const aircraftPicker = document.getElementById("aircraft-picker");
+        const aircraftSelector = document.getElementById("aircraft-selector");
+        const addAircraftForm = document.getElementById("add-aircraft-form");
+        const addAircraftButton = document.getElementById("add-aircraft-button");
+        const addAircraftPanel = document.getElementById("add-aircraft-panel");
+        const cancelAddAircraftButton = document.getElementById("cancel-add-aircraft");
+        const checklistContent = document.getElementById("checklist-content");
+        const addAircraftTypeInput = document.getElementById("new-aircraft-type");
+        const addAircraftTailNumberInput = document.getElementById("new-aircraft-tail-number");
+        const activeAircraftDetailsFieldset = document.getElementById("active-aircraft-details");
+        const addCategoryForm = document.getElementById("add-category-form");
+        const aircraftTypeInput = document.getElementById("aircraft-type");
+        const aircraftTailNumberInput = document.getElementById("aircraft-tail-number");
+        const aircraftDetailsStatus = document.getElementById("aircraft-details-status");
+        let aircraftProfiles = [];
+        let activeAircraftId = null;
+
+        addAircraftButton.addEventListener("click", () => {
+            checklistContent.hidden = true;
+            addAircraftPanel.hidden = false;
+            addAircraftTypeInput.focus();
+        });
+        cancelAddAircraftButton.addEventListener("click", () => {
+            addAircraftForm.reset();
+            addAircraftPanel.hidden = true;
+            checklistContent.hidden = false;
+        });
+
+        function createId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        }
+
+        function getActiveAircraft() {
+            return aircraftProfiles.find((aircraft) => aircraft.id === activeAircraftId) || null;
+        }
+
+        function formatAircraftLabel(aircraft) {
+            const details = [aircraft.type, aircraft.tailNumber ? `(${aircraft.tailNumber})` : ""]
+                .filter(Boolean)
+                .join(" ");
+            return details || "Aircraft details not set";
+        }
+
+        function updateChecklistSummary() {
+            const activeAircraft = getActiveAircraft();
+            const categories = activeAircraft ? activeAircraft.categories : [];
+            const sections = categories.reduce((count, category) => count + category.sections.length, 0);
+            const tasks = categories.reduce(
+                (count, category) => count + category.sections.reduce((sum, section) => sum + section.tasks.length, 0),
+                0
+            );
+            const completed = categories.reduce(
+                (count, category) => count + category.sections.reduce(
+                    (sum, section) => sum + section.tasks.filter((task) => task.checked).length,
+                    0
+                ),
+                0
+            );
+            document.getElementById("dashboard-progress").textContent = aircraftProfiles.length === 0
+                ? "No aircraft checklists yet."
+                : `${aircraftProfiles.length} aircraft profile${aircraftProfiles.length === 1 ? "" : "s"} · ${categories.length} categories, ${sections} sections, ${tasks} tasks; ${completed} complete.`;
+            const aircraftText = activeAircraft
+                ? `Selected aircraft: ${formatAircraftLabel(activeAircraft)}`
+                : "No aircraft selected.";
+            document.getElementById("dashboard-aircraft").textContent = aircraftText;
+            document.getElementById("checklist-aircraft-summary").textContent = aircraftText;
+        }
+
+        function saveChecklist() {
+            try {
+                localStorage.setItem(checklistStorageKey, JSON.stringify({
+                    version: 2,
+                    activeAircraftId,
+                    aircraftProfiles
+                }));
+                checklistStatus.textContent = "Saved automatically in this browser.";
+                updateChecklistSummary();
+                return true;
+            } catch (error) {
+                console.error("Could not save the custom checklist.", error);
+                checklistStatus.textContent = "Could not save changes in this browser. Check storage availability.";
+                return false;
+            }
+        }
+
+        function renderAircraftPicker() {
+            aircraftSelector.replaceChildren();
+            aircraftProfiles.forEach((aircraft) => {
+                const option = document.createElement("option");
+                option.value = aircraft.id;
+                option.textContent = formatAircraftLabel(aircraft);
+                aircraftSelector.append(option);
+            });
+            aircraftPicker.hidden = aircraftProfiles.length < 2;
+            noAircraftMessage.hidden = aircraftProfiles.length > 0;
+            const activeAircraft = getActiveAircraft();
+            aircraftSelector.value = activeAircraft ? activeAircraft.id : "";
+            aircraftTypeInput.value = activeAircraft ? activeAircraft.type : "";
+            aircraftTailNumberInput.value = activeAircraft ? activeAircraft.tailNumber : "";
+            activeAircraftDetailsFieldset.hidden = !activeAircraft;
+            addCategoryForm.hidden = !activeAircraft;
+            categoryList.hidden = !activeAircraft;
+            emptyChecklistMessage.hidden = !activeAircraft || activeAircraft.categories.length > 0;
+        }
+
+        function makeButton(text, className, onClick) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = className;
+            button.textContent = text;
+            button.addEventListener("click", onClick);
+            return button;
+        }
+
+        function makeAddForm(labelText, placeholder, buttonText, inputId, onAdd) {
+            const form = document.createElement("form");
+            form.className = "checklist-form";
+            const label = document.createElement("label");
+            label.htmlFor = inputId;
+            label.textContent = labelText;
+            const input = document.createElement("input");
+            input.id = inputId;
+            input.type = "text";
+            input.maxLength = 200;
+            input.placeholder = placeholder;
+            input.required = true;
+            const submit = document.createElement("button");
+            submit.type = "submit";
+            submit.className = "primary";
+            submit.textContent = buttonText;
+            form.dataset.checklistEditOnly = "true";
+            form.append(label, input, submit);
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const value = input.value.trim();
+                if (!value) {
+                    return;
+                }
+                form.reset();
+                onAdd(value);
+            });
+            return form;
+        }
+
+        function makeRenameForm(labelText, currentValue, inputId, onSave, onCancel) {
+            const form = document.createElement("form");
+            form.className = "inline-edit-form";
+            const label = document.createElement("label");
+            label.htmlFor = inputId;
+            label.textContent = labelText;
+            const input = document.createElement("input");
+            input.id = inputId;
+            input.type = "text";
+            input.maxLength = 200;
+            input.value = currentValue;
+            input.required = true;
+            const save = document.createElement("button");
+            save.type = "submit";
+            save.className = "primary";
+            save.textContent = "Save";
+            form.append(label, input, save, makeButton("Cancel", "secondary", onCancel));
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const value = input.value.trim();
+                if (value) {
+                    onSave(value);
+                }
+            });
+            return form;
+        }
+
+        function makeSectionForm(category) {
+            return makeAddForm(
+                `New section in ${category.title}`,
+                "Enter a section name",
+                "Add section",
+                `section-${category.id}`,
+                (title) => {
+                    category.sections.push({ id: createId(), title, tasks: [] });
+                    saveChecklist();
+                    renderChecklist();
+                }
+            );
+        }
+
+        function makeTaskForm(section) {
+            return makeAddForm(
+                `New task in ${section.title}`,
+                "Enter an individual task",
+                "Add task",
+                `task-${section.id}`,
+                (text) => {
+                    section.tasks.push({ id: createId(), text, checked: false });
+                    saveChecklist();
+                    renderChecklist();
+                }
+            );
+        }
+
+        function renderChecklist() {
+            const activeAircraft = getActiveAircraft();
+            const checklistData = activeAircraft ? activeAircraft.categories : [];
+            renderAircraftPicker();
+            categoryList.replaceChildren();
+
+            checklistData.forEach((category) => {
+                const categoryCard = document.createElement("article");
+                categoryCard.className = "card";
+                const heading = document.createElement("div");
+                heading.className = "category-heading";
+                const title = document.createElement("h2");
+                title.textContent = category.title;
+                const actions = document.createElement("div");
+                actions.className = "item-actions";
+                actions.dataset.checklistEditOnly = "true";
+                actions.append(
+                    makeButton("Rename category", "secondary", () => {
+                        heading.replaceChildren(makeRenameForm(
+                            "Category name",
+                            category.title,
+                            `edit-category-${category.id}`,
+                            (value) => {
+                                category.title = value;
+                                saveChecklist();
+                                renderChecklist();
+                            },
+                            renderChecklist
+                        ));
+                    }),
+                    makeButton("Delete category", "danger", () => {
+                        if (window.confirm(`Delete "${category.title}" and all of its sections and tasks?`)) {
+                            activeAircraft.categories = activeAircraft.categories.filter((item) => item.id !== category.id);
+                            saveChecklist();
+                            renderChecklist();
+                        }
+                    })
+                );
+                heading.append(title, actions);
+                categoryCard.append(heading, makeSectionForm(category));
+
+                const sectionList = document.createElement("div");
+                sectionList.className = "section-list";
+                if (category.sections.length === 0) {
+                    const empty = document.createElement("p");
+                    empty.className = "muted";
+                    empty.textContent = "No sections added.";
+                    sectionList.append(empty);
+                }
+
+                category.sections.forEach((section) => {
+                    const sectionCard = document.createElement("section");
+                    sectionCard.className = "subsection-card";
+                    const sectionHeading = document.createElement("div");
+                    sectionHeading.className = "section-heading";
+                    const sectionTitle = document.createElement("h3");
+                    sectionTitle.textContent = section.title;
+                    const sectionActions = document.createElement("div");
+                    sectionActions.className = "item-actions";
+                    sectionActions.dataset.checklistEditOnly = "true";
+                    sectionActions.append(
+                        makeButton("Rename section", "secondary", () => {
+                            sectionHeading.replaceChildren(makeRenameForm(
+                                "Section name",
+                                section.title,
+                                `edit-section-${section.id}`,
+                                (value) => {
+                                    section.title = value;
+                                    saveChecklist();
+                                    renderChecklist();
+                                },
+                                renderChecklist
+                            ));
+                        }),
+                        makeButton("Delete section", "danger", () => {
+                            if (window.confirm(`Delete "${section.title}" and all of its tasks?`)) {
+                                category.sections = category.sections.filter((item) => item.id !== section.id);
+                                saveChecklist();
+                                renderChecklist();
+                            }
+                        })
+                    );
+                    sectionHeading.append(sectionTitle, sectionActions);
+                    sectionCard.append(sectionHeading, makeTaskForm(section));
+
+                    const taskList = document.createElement("ul");
+                    taskList.className = "task-list";
+                    if (section.tasks.length === 0) {
+                        const empty = document.createElement("li");
+                        empty.className = "muted";
+                        empty.textContent = "No tasks added.";
+                        taskList.append(empty);
+                    }
+
+                    section.tasks.forEach((task) => {
+                        const row = document.createElement("li");
+                        row.className = "task-row";
+                        const taskLabel = document.createElement("label");
+                        taskLabel.className = "task-label";
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.checked = task.checked;
+                        checkbox.addEventListener("change", () => {
+                            task.checked = checkbox.checked;
+                            saveChecklist();
+                        });
+                        const taskText = document.createElement("span");
+                        taskText.className = "task-text";
+                        taskText.textContent = task.text;
+                        taskLabel.append(checkbox, taskText);
+
+                        const taskActions = document.createElement("div");
+                        taskActions.className = "item-actions";
+                        taskActions.dataset.checklistEditOnly = "true";
+                        taskActions.append(
+                            makeButton("Edit task", "secondary", () => {
+                                row.replaceChildren(makeRenameForm(
+                                    "Task text",
+                                    task.text,
+                                    `edit-task-${task.id}`,
+                                    (value) => {
+                                        task.text = value;
+                                        saveChecklist();
+                                        renderChecklist();
+                                    },
+                                    renderChecklist
+                                ));
+                            }),
+                            makeButton("Delete task", "danger", () => {
+                                if (window.confirm(`Delete task "${task.text}"?`)) {
+                                    section.tasks = section.tasks.filter((item) => item.id !== task.id);
+                                    saveChecklist();
+                                    renderChecklist();
+                                }
+                            })
+                        );
+                        row.append(taskLabel, taskActions);
+                        taskList.append(row);
+                    });
+                    sectionCard.append(taskList);
+                    sectionList.append(sectionCard);
+                });
+                categoryCard.append(sectionList);
+                categoryList.append(categoryCard);
+            });
+
+            updateChecklistSummary();
+            setChecklistEditMode(checklistEditMode);
+        }
+
+        try {
+            const storedChecklist = localStorage.getItem(checklistStorageKey);
+            if (storedChecklist !== null) {
+                const parsedChecklist = JSON.parse(storedChecklist);
+                if (Array.isArray(parsedChecklist)) {
+                    if (parsedChecklist.length > 0) {
+                        aircraftProfiles = [{
+                            id: createId(),
+                            type: "",
+                            tailNumber: "",
+                            categories: parsedChecklist
+                        }];
+                        activeAircraftId = aircraftProfiles[0].id;
+                    }
+                } else if (parsedChecklist && Array.isArray(parsedChecklist.aircraftProfiles)) {
+                    aircraftProfiles = parsedChecklist.aircraftProfiles.map((aircraft) => {
+                        if (!aircraft || !Array.isArray(aircraft.categories)) {
+                            throw new TypeError("Saved aircraft checklist has an unexpected format.");
+                        }
+                        return {
+                            id: typeof aircraft.id === "string" && aircraft.id ? aircraft.id : createId(),
+                            type: typeof aircraft.type === "string" ? aircraft.type : "",
+                            tailNumber: typeof aircraft.tailNumber === "string" ? aircraft.tailNumber : "",
+                            categories: aircraft.categories
+                        };
+                    });
+                    const savedActiveId = parsedChecklist.activeAircraftId;
+                    activeAircraftId = aircraftProfiles.some((aircraft) => aircraft.id === savedActiveId)
+                        ? savedActiveId
+                        : aircraftProfiles.length > 0 ? aircraftProfiles[0].id : null;
+                } else if (parsedChecklist && Array.isArray(parsedChecklist.categories)) {
+                    const savedAircraft = parsedChecklist.aircraft || {};
+                    const type = typeof savedAircraft.type === "string" ? savedAircraft.type : "";
+                    const tailNumber = typeof savedAircraft.tailNumber === "string" ? savedAircraft.tailNumber : "";
+                    if (parsedChecklist.categories.length > 0 || type || tailNumber) {
+                        const migratedAircraft = {
+                            id: createId(),
+                            type,
+                            tailNumber,
+                            categories: parsedChecklist.categories
+                        };
+                        aircraftProfiles = [migratedAircraft];
+                        activeAircraftId = migratedAircraft.id;
+                    }
+                } else {
+                    throw new TypeError("Saved checklist data has an unexpected format.");
+                }
+            }
+        } catch (error) {
+            console.error("Could not load the saved aircraft checklists.", error);
+            checklistStatus.textContent = "Could not load saved checklist data from this browser.";
+        }
+
+        aircraftSelector.addEventListener("change", () => {
+            activeAircraftId = aircraftSelector.value;
+            saveChecklist();
+            renderChecklist();
+        });
+
+        addAircraftForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const type = addAircraftTypeInput.value.trim();
+            const tailNumber = addAircraftTailNumberInput.value.trim();
+            if (!type || !tailNumber) {
+                checklistStatus.textContent = "Enter both an aircraft type and a tail number.";
+                return;
+            }
+            const duplicate = aircraftProfiles.find(
+                (aircraft) => aircraft.tailNumber.toUpperCase() === tailNumber.toUpperCase()
+            );
+            if (duplicate) {
+                checklistStatus.textContent = "A checklist for that tail number already exists. Select it from the Aircraft list.";
+                return;
+            }
+            const aircraft = { id: createId(), type, tailNumber, categories: [] };
+            aircraftProfiles.push(aircraft);
+            activeAircraftId = aircraft.id;
+            addAircraftForm.reset();
+            addAircraftPanel.hidden = true;
+            checklistContent.hidden = false;
+            setChecklistEditMode(true);
+            saveChecklist();
+            renderChecklist();
+        });
+
+        document.getElementById("delete-aircraft").addEventListener("click", () => {
+            const aircraft = getActiveAircraft();
+            if (!aircraft) {
+                return;
+            }
+            if (window.confirm(`Remove "${formatAircraftLabel(aircraft)}" and its entire checklist?`)) {
+                aircraftProfiles = aircraftProfiles.filter((item) => item.id !== aircraft.id);
+                activeAircraftId = aircraftProfiles.length > 0 ? aircraftProfiles[0].id : null;
+                saveChecklist();
+                renderChecklist();
+            }
+        });
+
+        function saveAircraftDetails() {
+            const aircraft = getActiveAircraft();
+            if (!aircraft) {
+                return;
+            }
+            const type = aircraftTypeInput.value.trim();
+            const tailNumber = aircraftTailNumberInput.value.trim();
+            const duplicate = aircraftProfiles.find(
+                (item) => item.id !== aircraft.id && item.tailNumber.toUpperCase() === tailNumber.toUpperCase()
+            );
+            if (duplicate) {
+                aircraftDetailsStatus.textContent = "That tail number already has a checklist. Choose a different registration.";
+                return;
+            }
+            aircraft.type = type;
+            aircraft.tailNumber = tailNumber;
+            const saved = saveChecklist();
+            aircraftDetailsStatus.textContent = saved
+                ? "Aircraft details saved automatically in this browser."
+                : "Could not save aircraft details. Check browser storage availability.";
+            const activeOption = Array.from(aircraftSelector.options).find((option) => option.value === aircraft.id);
+            if (activeOption) {
+                activeOption.textContent = formatAircraftLabel(aircraft);
+            }
+        }
+
+        aircraftTypeInput.addEventListener("input", saveAircraftDetails);
+        aircraftTailNumberInput.addEventListener("input", saveAircraftDetails);
+
+        document.getElementById("add-category-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const input = document.getElementById("new-category");
+            const title = input.value.trim();
+            if (!title) {
+                return;
+            }
+            const aircraft = getActiveAircraft();
+            if (!aircraft) {
+                checklistStatus.textContent = "Add or select an aircraft before creating checklist categories.";
+                return;
+            }
+            input.value = "";
+            aircraft.categories.push({ id: createId(), title, sections: [] });
+            saveChecklist();
+            renderChecklist();
+        });
+
+        renderChecklist();
+
+        document.getElementById("weather-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const airport = document.getElementById("airport").value.trim().toUpperCase();
+            const result = document.getElementById("weather-result");
+            const dataPanel = document.getElementById("weather-data");
+            const submitButton = event.currentTarget.querySelector("button[type='submit']");
+            if (!/^[A-Z0-9]{3,4}$/.test(airport)) {
+                result.textContent = "Enter a 3- or 4-character airport identifier. No data will be fetched.";
+                dataPanel.hidden = true;
+                return;
+            }
+            dataPanel.hidden = true;
+            result.textContent = `Requesting reports for ${airport}...`;
+            submitButton.disabled = true;
+            try {
+                const response = await fetch(`/api/weather?airport=${encodeURIComponent(airport)}`, {
+                    headers: { "Accept": "application/json" }
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || `Weather request failed (HTTP ${response.status}).`);
+                }
+
+                document.getElementById("weather-metadata").textContent =
+                    `Source: ${data.source}. Retrieved: ${data.retrieved_at}${data.cached ? " (cached lookup)" : ""}.`;
+                document.getElementById("metar-time").textContent =
+                    data.metar.time ? `Report time: ${data.metar.time}` : "Report time unavailable.";
+                document.getElementById("metar-report").textContent =
+                    data.metar.raw || data.metar.error || "No METAR returned.";
+                document.getElementById("taf-time").textContent =
+                    data.taf.time ? `Issue time: ${data.taf.time}` : "Issue time unavailable.";
+                document.getElementById("taf-report").textContent =
+                    data.taf.raw || data.taf.error || "No TAF returned.";
+                dataPanel.hidden = false;
+                result.textContent = `Lookup complete for ${airport}. Check each report's time and availability.`;
+            } catch (error) {
+                result.textContent = error instanceof TypeError && error.message === "Failed to fetch"
+                    ? "Cannot reach Pitot's local server. Start it with `py pitot_app.py` and keep that terminal open."
+                    : error.message || "Weather lookup failed. Please retry.";
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+    </script>
+</body>
+</html>

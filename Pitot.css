@@ -1,0 +1,120 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: rgb(112, 172, 208);
+    color: #172a34;
+    font-family: Verdana, sans-serif;
+}
+
+.logo {
+    display: block;
+    width: 100px;
+    height: auto;
+    margin: 10px auto 0;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px;
+}
+
+.navbar button,
+.license-button {
+    background-color: rgb(34, 67, 84);
+    color: antiquewhite;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.navbar button:hover,
+.navbar button[aria-current="page"],
+.license-button:hover {
+    background-color: rgb(50, 90, 110);
+}
+
+.navbar button:focus-visible,
+.license-button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #172a34;
+    outline-offset: 3px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.tab-content {
+    display: none;
+    padding-bottom: 24px;
+}
+
+.tab-content:not([hidden]) {
+    display: block;
+}
+
+.header {
+    background-color: rgb(34, 67, 84);
+    color: antiquewhite;
+    text-align: center;
+    padding: 24px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.tagline {
+    margin: 8px 0 0;
+    font-size: 1.25rem;
+}
+
+p {
+    line-height: 1.6;
+}
+
+li {
+    margin-bottom: 0.6em;
+    line-height: 1.5;
+}
+
+.license {
+    max-width: 850px;
+    margin: 20px auto;
+    line-height: 1.6;
+}
+
+.license-button {
+    margin-top: 16px;
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        margin: 16px 10px;
+    }
+
+    .navbar button {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+    main {
+        padding: 0 16px;
+    }
+}
